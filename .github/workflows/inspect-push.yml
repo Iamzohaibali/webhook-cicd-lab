@@ -1,0 +1,32 @@
+
+name: Inspect Git Push Event
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  inspect-event:
+    name: Inspect GitHub Event
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Show workflow information
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Branch: $GITHUB_REF"
+          echo "Commit SHA: $GITHUB_SHA"
+          echo "Triggered by: $GITHUB_ACTOR"
+
+      - name: Inspect event payload
+        run: |
+          jq '{
+            ref: .ref,
+            before: .before,
+            after: .after,
+            repository: .repository.full_name,
+            pusher: .pusher.name,
+            commit_count: (.commits // [] | length),
+            commit_message: .head_commit.message
+          }' "$GITHUB_EVENT_PATH"
